@@ -169,7 +169,12 @@ jobs:
             make -C "$CHPL_HOME" -j4 chapel-py-venv
           fi
           "$RUNNER_TEMP/chapel-venv/bin/python" -c 'import chplfmt._chapel, chplfmt._native'
-          test "$("$RUNNER_TEMP/chapel-venv/bin/chplfmt" --version)" = "chplfmt $VERSION"
+          version_output=$("$RUNNER_TEMP/chapel-venv/bin/chplfmt" --version)
+          printf '%s\n' "$version_output"
+          if [[ "$version_output" != "chplfmt $VERSION"$'\n'"Chapel "?* ]]; then
+            echo "::error::Expected chplfmt $VERSION followed by the Chapel version"
+            exit 1
+          fi
           "$RUNNER_TEMP/chapel-venv/bin/python" -m pytest -q -n 4 -m 'not corpus and not perf' tests/unit
           "$RUNNER_TEMP/chapel-venv/bin/python" -m pytest -q -n 4 tests/golden tests/options
         shell: bash
